@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MarketMind — Competitor Intelligence</title>
+    <style>
+        :root {
+            --navy-dark: #0f172a;
+            --navy-light: #1e293b;
+            --accent: #3b82f6;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --bg-light: #f8fafc;
+            --white: #ffffff;
+            --border: #e2e8f0;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-light);
+            color: var(--text-main);
+            line-height: 1.5;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        header {
+            background-color: var(--navy-dark);
+            color: var(--white);
+            padding: 0;
+            text-align: center;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+
+        .hero-img {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            display: block;
+            background-color: var(--navy-light);
+        }
+
+        .header-content {
+            padding: 3rem 1rem;
+        }
+
+        header h1 {
+            font-size: 2.5rem;
+            font-weight: 800;
+            letter-spacing: -0.025em;
+            margin-bottom: 0.5rem;
+        }
+
+        header p {
+            font-size: 1.125rem;
+            color: #94a3b8;
+            font-weight: 400;
+        }
+
+        main {
+            flex: 1;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 3rem 1.5rem;
+            width: 100%;
+        }
+
+        .search-container {
+            margin-bottom: 2rem;
+            position: relative;
+            max-width: 500px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        #searchInput {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            padding-left: 2.75rem;
+            border: 1px solid var(--border);
+            border-radius: 0.5rem;
+            font-size: 1rem;
+            background-color: var(--white);
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+            transition: all 0.2s;
+        }
+
+        #searchInput:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+            pointer-events: none;
+        }
+
+        .table-wrapper {
+            background: var(--white);
+            border-radius: 0.75rem;
+            border: 1px solid var(--border);
+            overflow: hidden;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+
+        th {
+            background-color: #f1f5f9;
+            padding: 1rem;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-muted);
+            border-bottom: 1px solid var(--border);
+        }
+
+        td {
+            padding: 1rem;
+            border-bottom: 1px solid var(--border);
+            font-size: 0.875rem;
+            vertical-align: middle;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        tr:hover td {
+            background-color: #f1f5f9;
+        }
+
+        #tableBody tr {
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        /* Modal Styles */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(15, 23, 42, 0.8);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            backdrop-filter: blur(4px);
+        }
+
+        .modal-content {
+            background: var(--white);
+            width: 90%;
+            max-width: 800px;
+            max-height: 90vh;
+            border-radius: 1rem;
+            overflow-y: auto;
+            position: relative;
+            padding: 2.5rem;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+        }
+
+        .close-modal {
+            position: absolute;
+            top: 1.5rem;
+            right: 1.5rem;
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            color: var(--text-muted);
+            cursor: pointer;
+            padding: 0.5rem;
+            line-height: 1;
+        }
+
+        .modal-header {
+            margin-bottom: 2rem;
+            border-bottom: 2px solid var(--bg-light);
+            padding-bottom: 1rem;
+        }
+
+        .modal-title {
+            font-size: 2rem;
+            font-weight: 800;
+            color: var(--navy-dark);
+        }
+
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1.5rem;
+            margin-bottom: 2.5rem;
+        }
+
+        .metric-card {
+            background: var(--bg-light);
+            padding: 1.25rem;
+            border-radius: 0.75rem;
+            text-align: center;
+            border: 1px solid var(--border);
+        }
+
+        .metric-value {
+            display: block;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--accent);
+        }
+
+        .metric-label {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-muted);
+            margin-top: 0.25rem;
+        }
+
+        .swot-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin-bottom: 2.5rem;
+        }
+
+        .swot-item {
+            padding: 1.5rem;
+            border-radius: 0.75rem;
+            border: 1px solid var(--border);
+        }
+
+        .swot-item h4 {
+            font-size: 0.875rem;
+            text-transform: uppercase;
+            margin-bottom: 0.75rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .swot-s { background: #f0fdf4; border-color: #bbf7d0; color: #166534; }
+        .swot-w { background: #fef2f2; border-color: #fecaca; color: #991b1b; }
+        .swot-o { background: #eff6ff; border-color: #bfdbfe; color: #1e40af; }
+        .swot-t { background: #fffbeb; border-color: #fef3c7; color: #92400e; }
+
+        .timeline {
+            border-left: 2px solid var(--border);
+            padding-left: 1.5rem;
+            margin-left: 0.5rem;
+        }
+
+        .timeline-event {
+            position: relative;
+            margin-bottom: 1.5rem;
+        }
+
+        .timeline-event::before {
+            content: '';
+            position: absolute;
+            left: -1.95rem;
+            top: 0.25rem;
+            width: 12px;
+            height: 12px;
+            background: var(--white);
+            border: 2px solid var(--accent);
+            border-radius: 50%;
+        }
+
+        .event-date {
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--text-muted);
+        }
+
+        .event-title {
+            font-weight: 700;
+            color: var(--navy-dark);
+        }
+
+        .status-dot {
+            height: 8px;
+            width: 8px;
+            border-radius: 50%;
+            display: inline-block;
+            margin-right: 8px;
+        }
+        .dot-green { background-color: #22c55e; }
+        .dot-yellow { background-color: #eab308; }
+        .dot-red { background-color: #ef4444; }
+
+        .company-name {
+            font-weight: 600;
+            color: var(--navy-dark);
+        }
+
+        .tag {
+            display: inline-flex;
+            align-items: center;
+            padding: 0.25rem 0.5rem;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 500;
+            background-color: #dbeafe;
+            color: #1e40af;
+        }
+
+        .description {
+            color: var(--text-muted);
+            max-width: 300px;
+        }
+
+        footer {
+            background-color: var(--white);
+            border-top: 1px solid var(--border);
+            padding: 2rem 1rem;
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 0.875rem;
+        }
+
+        @media (max-width: 768px) {
+            header h1 { font-size: 1.75rem; }
+            table { min-width: 800px; }
+            .table-wrapper { overflow-x: auto; }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>MarketMind</h1>
+        <p>Know your competition, own your market</p>
+    </header>
+
+    <main>
+        <div class="search-container">
+            <svg class="search-icon" width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+            </svg>
+            <input type="text" id="searchInput" placeholder="Search companies, products, or keywords...">
+        </div>
+
+        <div class="table-wrapper">
+            <table id="competitorTable">
+                <thead>
+                    <tr>
+                        <th>Company</th>
+                        <th>Founded</th>
+                        <th>Funding ($M)</th>
+                        <th>Employees</th>
+                        <th>Market Score</th>
+                        <th>Key Product</th>
+                        <th>Overview</th>
+                    </tr>
+                </thead>
+                <tbody id="tableBody">
+                    <!-- JS will populate rows -->
+                </tbody>
+            </table>
+        </div>
+
+        <div class="chart-section" style="margin-top: 4rem;">
+            <h2 style="font-size: 1.5rem; font-weight: 700; margin-bottom: 1.5rem; color: var(--navy-dark); text-align: center;">Funding Comparison ($M)</h2>
+            <div class="table-wrapper" style="padding: 2rem;">
+                <canvas id="fundingChart" height="120"></canvas>
+            </div>
+        </div>
+    </main>
+
+    <div id="companyModal" class="modal-overlay">
+        <div class="modal-content">
+            <button class="close-modal" id="closeModal">&times;</button>
+            <div id="modalBody">
+                <!-- Content injected via JS -->
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <p>&copy; 2024 MarketMind Intelligence Services. All rights reserved.</p>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        const competitors = [
+            {
+                name: "CloudPulse",
+                founded: 2021,
+                funding: 12,
+                employees: 45,
+                product: "Infrastructure",
+                description: "AI-driven cloud monitoring and observability platform.",
+                metrics: { growth: "+145%", cac: "$450", ltv: "4.2x" },
+                swot: {
+                    s: "Agile dev cycle, strong AI core",
+                    w: "Low brand awareness",
+                    o: "Expansion into APAC market",
+                    t: "AWS/Azure native features"
+                },
+                timeline: [
+                    { date: "Oct 2021", title: "Founded in SF" },
+                    { date: "Jan 2022", title: "Seed Round - $2M" },
+                    { date: "Mar 2023", title: "Series A - $10M" }
+                ]
+            },
+            {
+                name: "DataFlow",
+                founded: 2019,
+                funding: 25,
+                employees: 120,
+                product: "Analytics",
+                description: "Real-time data pipeline management for enterprise scale.",
+                metrics: { growth: "+82%", cac: "$1,200", ltv: "5.8x" },
+                swot: {
+                    s: "Enterprise-grade security, scalability",
+                    w: "Complex implementation",
+                    o: "Edge computing integration",
+                    t: "Consolidation in ETL space"
+                },
+                timeline: [
+                    { date: "May 2019", title: "Incorporated" },
+                    { date: "Nov 2020", title: "Series A - $5M" },
+                    { date: "Aug 2022", title: "Series B - $20M" }
+                ]
+            },
+            {
+                name: "SecureNet",
+                founded: 2020,
+                funding: 18,
+                employees: 85,
+                product: "Cybersecurity",
+                description: "Zero-trust network access (ZTNA) for distributed teams.",
+                metrics: { growth: "+210%", cac: "$850", ltv: "3.5x" },
+                swot: {
+                    s: "Zero-trust market leader",
+                    w: "High churn in SME segment",
+                    o: "Federal government contracts",
+                    t: "Quantum decryption risks"
+                },
+                timeline: [
+                    { date: "Jan 2020", title: "Launch" },
+                    { date: "Jun 2021", title: "Venture Round - $8M" },
+                    { date: "Feb 2023", title: "Strategic Round - $10M" }
+                ]
+            },
+            {
+                name: "OpsMaster",
+                founded: 2022,
+                funding: 8,
+                employees: 30,
+                product: "Productivity",
+                description: "Automated workflow orchestration for DevSecOps.",
+                metrics: { growth: "+320%", cac: "$250", ltv: "2.1x" },
+                swot: {
+                    s: "Niche DevSecOps focus",
+                    w: "Small sales team",
+                    o: "Open source community play",
+                    t: "Github Actions expansion"
+                },
+                timeline: [
+                    { date: "Feb 2022", title: "Founding" },
+                    { date: "Sep 2022", title: "Seed - $3M" },
+                    { date: "May 2023", title: "Bridge Loan - $5M" }
+                ]
+            },
+            {
+                name: "GrowthGen",
+                founded: 2018,
+                funding: 40,
+                employees: 200,
+                product: "Marketing",
+                description: "Predictive lead scoring and intent data for B2B sales.",
+                metrics: { growth: "+45%", cac: "$2,500", ltv: "7.2x" },
+                swot: {
+                    s: "Massive proprietary dataset",
+                    w: "High price point",
+                    o: "Generative AI for ad copy",
+                    t: "Privacy regulation (GDPR/CCPA)"
+                },
+                timeline: [
+                    { date: "Aug 2018", title: "Inception" },
+                    { date: "2019-2021", title: "Bootstrapped Growth" },
+                    { date: "Dec 2022", title: "Series C - $40M" }
+                ]
+            }
+        ];
+
+        // Initial calculation and sorting
+        competitors.forEach(c => {
+            c.marketScore = parseFloat(((c.funding / 10) + (c.employees / 100)).toFixed(2));
+        });
+
+        // Sort descending by Market Score
+        competitors.sort((a, b) => b.marketScore - a.marketScore);
+
+        // Assign rank-based colors
+        competitors.forEach((c, index) => {
+            if (index < 2) c.scoreColor = 'green';
+            else if (index === 2) c.scoreColor = 'yellow';
+            else c.scoreColor = 'red';
+        });
+
+        const tableBody = document.getElementById('tableBody');
+        const searchInput = document.getElementById('searchInput');
+        const modal = document.getElementById('companyModal');
+        const modalBody = document.getElementById('modalBody');
+        const closeModal = document.getElementById('closeModal');
+        let fundingChart;
+
+        function showDeepDive(company) {
+            modalBody.innerHTML = `
+                <div class="modal-header">
+                    <h3 class="modal-title">${company.name}</h3>
+                    <p style="color: var(--text-muted); margin-top: 0.5rem;">${company.product} &bull; Founded ${company.founded}</p>
+                </div>
+                
+                <div class="metrics-grid">
+                    <div class="metric-card">
+                        <span class="metric-value">${company.metrics.growth}</span>
+                        <span class="metric-label">Annual Growth</span>
+                    </div>
+                    <div class="metric-card">
+                        <span class="metric-value">${company.metrics.cac}</span>
+                        <span class="metric-label">Est. CAC</span>
+                    </div>
+                    <div class="metric-card">
+                        <span class="metric-value">${company.metrics.ltv}</span>
+                        <span class="metric-label">LTV:CAC Ratio</span>
+                    </div>
+                </div>
+
+                <div class="swot-grid">
+                    <div class="swot-item swot-s">
+                        <h4><span>S</span> Strengths</h4>
+                        <p>${company.swot.s}</p>
+                    </div>
+                    <div class="swot-item swot-w">
+                        <h4><span>W</span> Weaknesses</h4>
+                        <p>${company.swot.w}</p>
+                    </div>
+                    <div class="swot-item swot-o">
+                        <h4><span>O</span> Opportunities</h4>
+                        <p>${company.swot.o}</p>
+                    </div>
+                    <div class="swot-item swot-t">
+                        <h4><span>T</span> Threats</h4>
+                        <p>${company.swot.t}</p>
+                    </div>
+                </div>
+
+                <h4 style="font-size: 1rem; margin-bottom: 1.5rem; color: var(--navy-dark);">Funding History</h4>
+                <div class="timeline">
+                    ${company.timeline.map(event => `
+                        <div class="timeline-event">
+                            <div class="event-date">${event.date}</div>
+                            <div class="event-title">${event.title}</div>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+            modal.style.display = 'flex';
+            document.body.style.overflow = 'hidden';
+        }
+
+        closeModal.onclick = () => {
+            modal.style.display = 'none';
+            document.body.style.overflow = 'auto';
+        };
+
+        window.onclick = (event) => {
+            if (event.target == modal) {
+                modal.style.display = 'none';
+                document.body.style.overflow = 'auto';
+            }
+        };
+
+        function renderTable(data) {
+            tableBody.innerHTML = '';
+            
+            if (data.length === 0) {
+                tableBody.innerHTML = `<tr><td colspan="7" style="text-align: center; padding: 2rem; color: #64748b;">No competitors found matching your search.</td></tr>`;
+                return;
+            }
+
+            data.forEach(item => {
+                const dotColor = item.funding > 50 ? 'green' : (item.funding >= 10 ? 'yellow' : 'red');
+                const row = document.createElement('tr');
+                row.onclick = () => showDeepDive(item);
+                row.innerHTML = `
+                    <td>
+                        <span class="status-dot dot-${dotColor}"></span>
+                        <span class="company-name">${item.name}</span>
+                    </td>
+                    <td>${item.founded}</td>
+                    <td>$${item.funding}M</td>
+                    <td>${item.employees}</td>
+                    <td>
+                        <span class="status-dot dot-${item.scoreColor}"></span>
+                        ${item.marketScore}
+                    </td>
+                    <td><span class="tag">${item.product}</span></td>
+                    <td class="description">${item.description}</td>
+                `;
+                tableBody.appendChild(row);
+            });
+        }
+
+        function initChart() {
+            const ctx = document.getElementById('fundingChart').getContext('2d');
+            fundingChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: competitors.map(c => c.name),
+                    datasets: [{
+                        label: 'Total Funding ($M)',
+                        data: competitors.map(c => c.funding),
+                        backgroundColor: '#1e293b',
+                        borderColor: '#0f172a',
+                        borderWidth: 1,
+                        borderRadius: 4,
+                        hoverBackgroundColor: '#3b82f6'
+                    }]
+                },
+                options: {
+                    indexAxis: 'y',
+                    responsive: true,
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return ` $${context.parsed.x}M`;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            beginAtZero: true,
+                            grid: {
+                                display: false
+                            },
+                            ticks: {
+                                callback: function(value) {
+                                    return '$' + value + 'M';
+                                }
+                            }
+                        },
+                        y: {
+                            grid: {
+                                display: false
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        searchInput.addEventListener('input', (e) => {
+            const searchTerm = e.target.value.toLowerCase();
+            const filtered = competitors.filter(c => 
+                c.name.toLowerCase().includes(searchTerm) ||
+                c.product.toLowerCase().includes(searchTerm) ||
+                c.description.toLowerCase().includes(searchTerm)
+            );
+            renderTable(filtered);
+            
+            // Optional: Update chart highlighting or filtering? 
+            // For now, keeping chart showing all for context, but we could filter it too:
+            fundingChart.data.labels = filtered.map(c => c.name);
+            fundingChart.data.datasets[0].data = filtered.map(c => c.funding);
+            fundingChart.update();
+        });
+
+        // Initial render
+        renderTable(competitors);
+        initChart();
+    </script>
+</body>
+</html>
